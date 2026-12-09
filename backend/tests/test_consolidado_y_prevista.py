@@ -167,3 +167,13 @@ def test_el_consolidado_trae_las_noches_de_cada_mes():
     assert '"kpis_mes"' in src
     for campo in ("rooms_available", "rooms_occupied", "guests"):
         assert f'"{campo}"' in src
+
+
+def test_el_consolidado_trae_los_socios_del_club():
+    """Hotel Consolidation separa Amarena en Hotel y Club Madresal: las
+    membresías (total, condicionados, pagando, en acuerdo de pago) viajan por mes
+    con los KPIs, y solo si la propiedad tiene socios cargados."""
+    src = (BACK / "api" / "consolidado_api.py").read_text(encoding="utf-8")
+    for campo in ("club_total", "club_condicionados", "club_pagando", "club_acuerdo_pago"):
+        assert f'"{campo}"' in src, f"falta {campo} en kpis_mes"
+    assert "if socios else {}" in src, "sin Club no deben salir ceros que parezcan «no hay socios»"
